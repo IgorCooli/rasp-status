@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status do Raspberry Pi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h1 class="mb-4">Status do Raspberry Pi</h1>
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card text-bg-primary mb-3">
+                <div class="card-header">CPU</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ cpu_percent }}%</h5>
+                    <p class="card-text">Uso da CPU</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-success mb-3">
+                <div class="card-header">Memória</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ mem.percent }}%</h5>
+                    <p class="card-text">{{ (mem.used // (1024*1024)) }}MB / {{ (mem.total // (1024*1024)) }}MB</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-warning mb-3">
+                <div class="card-header">Disco</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ disk.percent }}%</h5>
+                    <p class="card-text">{{ (disk.used // (1024*1024*1024)) }}GB / {{ (disk.total // (1024*1024*1024)) }}GB</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-danger mb-3">
+                <div class="card-header">Temperatura</div>
+                <div class="card-body">
+                    {% if temp is not none %}
+                        <h5 class="card-title">{{ temp }}°C</h5>
+                    {% else %}
+                        <h5 class="card-title">N/A</h5>
+                    {% endif %}
+                    <p class="card-text">CPU</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-2">
+                <h2 class="me-3 mb-0">Containers Docker</h2>
+                {% if docker_error %}
+                    <span class="badge bg-danger">{{ docker_error }}</span>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Nome</th>
+                            <th scope="col">Imagem</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Criado</th>
+                            <th scope="col">Portas</th>
+                            <th scope="col">ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if containers and containers|length > 0 %}
+                            {% for c in containers %}
+                                <tr>
+                                    <td>{{ c.name }}</td>
+                                    <td><code>{{ c.image }}</code></td>
+                                    <td>{{ c.status }}</td>
+                                    <td>
+                                        {% if c.created %}
+                                            {{ c.created.strftime('%Y-%m-%d %H:%M:%S') }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if c.ports %}
+                                            <code>{{ c.ports }}</code>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td><code>{{ c.id }}</code></td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">Nenhum container encontrado</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html> 
